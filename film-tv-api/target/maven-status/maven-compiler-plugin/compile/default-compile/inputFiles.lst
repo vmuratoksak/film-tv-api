@@ -1,0 +1,17 @@
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\config\JacksonConfig.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\config\SecurityConfig.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\controller\AuthController.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\controller\IcerikController.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\controller\KullaniciController.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\dto\LoginRequest.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\dto\LoginResponse.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\entity\Icerik.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\entity\Kullanici.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\FilmTvApiApplication.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\repository\IcerikRepository.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\repository\KullaniciRepository.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\security\JwtFilter.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\security\JwtUtil.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\security\KullaniciDetayServisi.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\service\IcerikService.java
+C:\Users\vmura\OneDrive\Desktop\film-tv-api\film-tv-api\src\main\java\com\filmarsivi\filmtvapi\service\KullaniciService.java

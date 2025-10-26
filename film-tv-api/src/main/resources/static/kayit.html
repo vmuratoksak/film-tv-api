@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Kayıt Ol</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .kayit-container {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 0.5rem 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #0072ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        button:hover {
+            background-color: #005fd8;
+        }
+    </style>
+</head>
+<body>
+    <div class="kayit-container">
+        <h2>Film Arşivi - Kayıt Ol</h2>
+        <input type="text" id="kullaniciAdi" placeholder="Kullanıcı Adı" required>
+        <input type="password" id="sifre" placeholder="Şifre" required>
+        <button onclick="kayitOl()">Kayıt Ol</button>
+    </div>
+
+    
+		<script>
+		function kayitOl() {
+		    const kullaniciAdi = document.getElementById("kullaniciAdi").value;
+		    const sifre = document.getElementById("sifre").value;
+
+		    const veri = {
+		        kullaniciAdi: kullaniciAdi,
+		        sifre: sifre
+		    };
+
+			fetch("http://localhost:8080/api/kullanici/kayit", {
+			    method: "POST",
+			    headers: {
+			        "Content-Type": "application/json"
+			    },
+			    body: JSON.stringify({
+			        kullaniciAdi: kullaniciAdi,
+			        sifre: sifre
+			    })
+			})
+
+
+		    .then(response => {
+		        if (response.ok) {
+		            // ✅ Otomatik giriş için login endpoint'ine istek at
+		            return fetch('/api/login', {
+		                method: 'POST',
+		                headers: { 'Content-Type': 'application/json' },
+		                body: JSON.stringify(veri)
+		            });
+		        } else {
+		            throw new Error('Kayıt başarısız');
+		        }
+		    })
+		    .then(response => {
+		        if (response.ok) {
+		            // ✅ Giriş başarılıysa localStorage'a kullanıcıyı kaydet
+		            localStorage.setItem("kullaniciAdi", kullaniciAdi);
+		            window.location.href = "liste.html";
+		        } else {
+		            throw new Error("Kayıt başarılı ama giriş başarısız!");
+		        }
+		    })
+		    .catch(error => {
+		        Swal.fire("Hata", error.message, "error");
+		    });
+		}
+		</script>
+
+</body>
+</html>

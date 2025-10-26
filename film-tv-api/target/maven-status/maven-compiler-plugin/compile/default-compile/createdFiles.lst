@@ -1,0 +1,5 @@
+com\filmarsivi\filmtvapi\FilmTvApiApplication.class
+com\filmarsivi\filmtvapi\security\JwtFilter.class
+com\filmarsivi\filmtvapi\config\SecurityConfig.class
+com\filmarsivi\filmtvapi\security\JwtUtil.class
+com\filmarsivi\filmtvapi\config\JacksonConfig.class

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Film/Dizi Listesi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #121212;
+      color: #ffffff;
+      margin: 0;
+      padding: 20px;
+    }
+    h2 {
+      text-align: center;
+      color: #FFD700;
+      margin-bottom: 30px;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    select, input[type="text"] {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      min-width: 130px;
+      background-color: #1e1e1e;
+      color: #fff;
+    }
+    .card-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background-color: #1f1f1f;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.05);
+      transition: transform 0.3s ease;
+    }
+    .card:hover {
+      transform: scale(1.02);
+    }
+    .card img {
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      object-fit: cover;
+      height: 300px;
+    }
+    .card h3 {
+      color: #FFD700;
+    }
+    .card p {
+      margin: 5px 0;
+    }
+    .card button {
+      margin-top: 10px;
+      margin-right: 10px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background-color: #FFD700;
+      color: #000;
+      font-weight: bold;
+    }
+    .card button:hover {
+      background-color: #ffcc00;
+    }
+    #guncelleModal {
+      display: none;
+      position: fixed;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f1f1f;
+      color: white;
+      padding: 25px;
+      border-radius: 12px;
+      z-index: 999;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      width: 300px;
+    }
+    #guncelleModal input {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 8px;
+      border-radius: 6px;
+      border: none;
+      background-color: #333;
+      color: #fff;
+    }
+    #guncelleModal button {
+      margin-top: 10px;
+      width: 48%;
+    }
+    .pagination {
+      display: flex;
+      justify-content: center;
+      margin-top: 30px;
+      gap: 15px;
+    }
+    .pagination button {
+      background-color: #FFD700;
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .pagination button:disabled {
+      background-color: #555;
+      cursor: not-allowed;
+    }
+    @media (max-width: 600px) {
+      .filter-bar {
+        flex-direction: column;
+        align-items: center;
+      }
+      #guncelleModal {
+        width: 90%;
+      }
+    }
+    .filter-bar button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      background-color: #ffcc00;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .filter-bar button:hover {
+      background-color: #e6b800;
+    }
+  </style>
+</head>
+<body>
+  <h2>🎬 Film / Dizi Arşivi</h2>
+  <button onclick="exportJSON()">📥 JSON Aktar</button>
+  <button onclick="exportCSV()">📥 CSV Aktar</button>
+
+  <button onclick="favorileriYukle()">⭐ Favorilerim</button>
+  <button onclick="icerikleriYukle()">🔁 Tümünü Göster</button>
+
+  <div class="filter-bar">
+    <select id="turFilter">
+      <option value="">Tür: Tümü</option>
+      <option value="korku">Korku</option>
+      <option value="komedi">Komedi</option>
+      <option value="dram">Dram</option>
+    </select>
+    <select id="kategoriFilter">
+      <option value="">Kategori: Tümü</option>
+      <option value="Oscar Ödüllü">Oscar Ödüllü</option>
+      <option value="Popüler">Popüler</option>
+      <option value="Tavsiye">Tavsiye</option>
+    </select>
+    <select id="tipFilter">
+      <option value="">Tip: Tümü</option>
+      <option value="film">Film</option>
+      <option value="dizi">Dizi</option>
+    </select>
+    <select id="yilFilter">
+      <option value="">Yıl: Tümü</option>
+      <option value="2000">2000+</option>
+      <option value="2010">2010+</option>
+      <option value="2020">2020+</option>
+    </select>
+    <select id="sortFilter">
+      <option value="">IMDB: Sırasız</option>
+      <option value="asc">Artan</option>
+      <option value="desc">Azalan</option>
+    </select>
+    <input type="text" id="searchInput" placeholder="🔍 Başlık ara...">
+  </div>
+
+  <div class="card-container" id="icerikContainer"></div>
+  <div class="pagination">
+    <button id="prevBtn">⬅️ Önceki</button>
+    <button id="nextBtn">Sonraki ➡️</button>
+  </div>
+
+  <div id="guncelleModal">
+    <h3>İçeriği Güncelle</h3>
+    <form id="guncelleForm">
+      <input type="hidden" id="guncelleId">
+      <input type="text" id="guncelleBaslik" placeholder="Başlık">
+      <input type="text" id="guncelleTur" placeholder="Tür">
+      <input type="text" id="guncelleTip" placeholder="Tip">
+      <input type="text" id="guncelleKategori" placeholder="Kategori">
+      <input type="text" id="guncelleGorselUrl" placeholder="Görsel URL">
+      <input type="number" step="0.1" id="guncelleImdb" placeholder="IMDB">
+      <input type="date" id="guncelleYayin">
+      <button type="submit">Kaydet</button>
+      <button type="button" onclick="modalKapat()">İptal</button>
+    </form>
+  </div>
+
+  <p>Hoş geldin, <span id="kullanici"></span></p>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+      const ad = localStorage.getItem("kullaniciAdi");
+      if (ad) {
+          document.getElementById("kullanici").innerText = ad;
+      }
+  });
+    const container = document.getElementById("icerikContainer");
+    const turFilter = document.getElementById("turFilter");
+    const tipFilter = document.getElementById("tipFilter");
+    const kategoriFilter = document.getElementById("kategoriFilter");
+    const yilFilter = document.getElementById("yilFilter");
+    const sortFilter = document.getElementById("sortFilter");
+    const searchInput = document.getElementById("searchInput");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    let page = 0;
+    const size = 6;
+
+    function icerikleriYukle() {
+      fetch(`/api/icerikler?page=${page}&size=${size}`, {
+        headers: { "Authorization": "Basic " + btoa("admin:admin123") }
+      })
+      .then(res => res.json())
+      .then(veriler => {
+        let filtreli = veriler.content || veriler;
+        const tur = turFilter.value.toLowerCase();
+        const tip = tipFilter.value.toLowerCase();
+        const kategori = kategoriFilter.value.toLowerCase();
+        const yil = yilFilter.value;
+        const sort = sortFilter.value;
+        const search = searchInput.value.toLowerCase();
+
+        filtreli = filtreli.filter(item => {
+          const yayinYili = item.yayinTarihi ? parseInt(item.yayinTarihi.split("-")[0]) : 0;
+          return (!tur || item.tur?.toLowerCase() === tur)
+            && (!kategori || item.kategori?.toLowerCase() === kategori)
+            && (!tip || item.tip?.toLowerCase() === tip)
+            && (!yil || yayinYili >= parseInt(yil))
+            && (!search || item.baslik?.toLowerCase().includes(search));
+        });
+
+        if (sort === "asc") filtreli.sort((a, b) => a.imdbPuani - b.imdbPuani);
+        if (sort === "desc") filtreli.sort((a, b) => b.imdbPuani - a.imdbPuani);
+
+        container.innerHTML = "";
+        filtreli.forEach(item => {
+          const div = document.createElement("div");
+          div.classList.add("card");
+          div.innerHTML = `
+            <img src="${item.gorselUrl || 'https://via.placeholder.com/300x400?text=No+Image'}" alt="Görsel">
+            <h3>${item.baslik}</h3>
+            <p><strong>Tür:</strong> ${item.tur}</p>
+            <p><strong>Kategori:</strong> ${item.kategori || "-"}</p>
+            <p><strong>Tip:</strong> ${item.tip}</p>
+            <p><strong>IMDB:</strong> ${item.imdbPuani}</p>
+            <p><strong>Yayın Tarihi:</strong> ${item.yayinTarihi || "-"}</p>
+            <button onclick="duzenle(${item.id})">Düzenle</button>
+            <button onclick="sil(${item.id})">Sil</button>
+			<button onclick="toggleFavori(${item.id}, ${item.favori})">
+			  ⭐ ${item.favori ? "Favori" : "Favori Değil"}
+			</button>
+
+          `;
+          container.appendChild(div);
+        });
+
+        prevBtn.disabled = page === 0;
+        nextBtn.disabled = veriler.last;
+      });
+    }
+
+    prevBtn.onclick = () => { if (page > 0) { page--; icerikleriYukle(); } };
+    nextBtn.onclick = () => { page++; icerikleriYukle(); };
+
+    function sil(id) {
+      Swal.fire({ title: "Silmek istediğinize emin misiniz?", icon: "warning", showCancelButton: true, confirmButtonText: "Evet, sil!", cancelButtonText: "İptal" })
+      .then((result) => {
+        if (result.isConfirmed) {
+			fetch("/api/icerikler/" + id, {
+			  method: "DELETE",
+			  headers: {
+			    "Authorization": "Bearer " + localStorage.getItem("token")
+			  }
+			})
+.then(res => {
+            if (res.ok) {
+              Swal.fire("✅ Silindi!", "", "success");
+              icerikleriYukle();
+            } else {
+              Swal.fire("❌ Silme başarısız!", "", "error");
+            }
+          });
+        }
+      });
+    }
+	function toggleFavori(id, mevcutDurum) {
+	  fetch(`/api/icerikler/${id}/favori?favori=${!mevcutDurum}`, {
+	    method: "PATCH",
+	    headers: {
+	      "Authorization": "Basic " + btoa("admin:admin123")
+	    }
+	  }).then(res => {
+	    if (res.ok) {
+	      Swal.fire("⭐ Favori durumu değiştirildi!", "", "success");
+	      icerikleriYukle();
+	    } else {
+	      Swal.fire("❌ Hata!", "Favori durumu güncellenemedi.", "error");
+	    }
+	  });
+	}
+
+    function duzenle(id) {
+      fetch(`/api/icerikler/${id}`, {
+        headers: { "Authorization": "Basic " + btoa("admin:admin123") }
+      })
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("guncelleId").value = data.id;
+        document.getElementById("guncelleBaslik").value = data.baslik;
+        document.getElementById("guncelleTur").value = data.tur;
+        document.getElementById("guncelleTip").value = data.tip;
+        document.getElementById("guncelleKategori").value = data.kategori;
+        document.getElementById("guncelleGorselUrl").value = data.gorselUrl || "";
+        document.getElementById("guncelleImdb").value = data.imdbPuani;
+        document.getElementById("guncelleYayin").value = data.yayinTarihi;
+        document.getElementById("guncelleModal").style.display = "block";
+      });
+    }
+
+    function modalKapat() {
+      document.getElementById("guncelleModal").style.display = "none";
+    }
+
+    document.getElementById("guncelleForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const id = document.getElementById("guncelleId").value;
+
+      const guncellenmis = {
+        baslik: document.getElementById("guncelleBaslik").value,
+        tur: document.getElementById("guncelleTur").value,
+        tip: document.getElementById("guncelleTip").value,
+        kategori: document.getElementById("guncelleKategori").value,
+        gorselUrl: document.getElementById("guncelleGorselUrl").value,
+        imdbPuani: parseFloat(document.getElementById("guncelleImdb").value),
+        yayinTarihi: document.getElementById("guncelleYayin").value
+      };
+
+	  fetch("/api/icerikler/" + id, {
+	    method: "PUT",
+	    headers: {
+	      "Authorization": "Bearer " + localStorage.getItem("token"),
+	      "Content-Type": "application/json"
+	    },
+	    body: JSON.stringify(guncelVeri)
+	  })
+
+      .then(res => {
+        if (res.ok) {
+          Swal.fire("✅ Güncelleme başarılı!", "", "success");
+          modalKapat();
+          icerikleriYukle();
+        } else {
+          Swal.fire("❌ Güncelleme başarısız!", "", "error");
+        }
+      });
+    });
+
+    turFilter.addEventListener("change", icerikleriYukle);
+    kategoriFilter.addEventListener("change", icerikleriYukle);
+    tipFilter.addEventListener("change", icerikleriYukle);
+    yilFilter.addEventListener("change", icerikleriYukle);
+    sortFilter.addEventListener("change", icerikleriYukle);
+    searchInput.addEventListener("input", icerikleriYukle);
+    window.onload = icerikleriYukle;
+
+    function exportJSON() {
+      window.open("/api/icerikler/export/json", "_blank");
+    }
+
+    function exportCSV() {
+      window.open("/api/icerikler/export/csv", "_blank");
+	 
+    }
+	function favorileriYukle() {
+	  fetch("/api/icerikler/favoriler", {
+	    headers: {
+	      "Authorization": "Basic " + btoa("admin:admin123")
+	    }
+	  })
+	  .then(res => res.json())
+	  .then(veriler => {
+	    container.innerHTML = "";
+	    veriler.forEach(item => {
+	      const div = document.createElement("div");
+	      div.classList.add("card");
+	      div.innerHTML = `
+	        <img src="${item.afisUrl || ''}" alt="Görsel" style="width:100%; border-radius:8px; margin-bottom:8px;">
+	        <h3>${item.baslik}</h3>
+	        <p><strong>Tür:</strong> ${item.tur}</p>
+	        <p><strong>Kategori:</strong> ${item.kategori || "-"}</p>
+	        <p><strong>Tip:</strong> ${item.tip}</p>
+	        <p><strong>IMDB:</strong> ${item.imdbPuani}</p>
+	        <p><strong>Yayın Tarihi:</strong> ${item.yayinTarihi || "-"}</p>
+	        <button onclick="duzenle(${item.id})">Düzenle</button>
+	        <button onclick="sil(${item.id})">Sil</button>
+	        <button onclick="favoriDegistir(${item.id}, ${item.favori})">
+	          ${item.favori ? "⭐ Favori Değil" : "⭐ Favori"}
+	        </button>
+	      `;
+	      container.appendChild(div);
+	    });
+
+	    prevBtn.disabled = true;
+	    nextBtn.disabled = true;
+	  });
+	}
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Film/Dizi Ekle</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- SweetAlert2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #121212;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .container {
+      background: #1e1e1e;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+      max-width: 500px;
+      width: 100%;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #ffcc00;
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"] {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0 16px 0;
+      border: 1px solid #444;
+      border-radius: 8px;
+      background: #2a2a2a;
+      color: white;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      background-color: #ffcc00;
+      color: black;
+      padding: 14px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #e6b800;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Yeni Film/Dizi Ekle</h2>
+	<form id="icerikForm">
+	  <label>Başlık</label>
+	  <input type="text" name="baslik" required>
+
+	  <label>Tür</label>
+	  <input type="text" name="tur" required>
+
+	  <label>Tip (Film/Dizi)</label>
+	  <input type="text" name="tip" required>
+
+	  <label>IMDB Puanı</label>
+	  <input type="number" name="imdbPuani" step="0.1" required>
+
+	  <label>Kategori</label>
+	  <input type="text" name="kategori" required>
+
+	  <label>Yayın Tarihi</label>
+	  <input type="date" name="yayinTarihi" required>
+
+	  <!-- ✅ Yeni Alan: Afiş URL -->
+	  <label>Afiş URL</label>
+	  <input type="text" name="afisUrl" placeholder="https://..." required>
+
+	  <button type="submit">Ekle</button>
+	</form>
+
+  </div>
+
+  <script>
+    document.getElementById("icerikForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const form = event.target;
+	  const data = {
+	    baslik: form.baslik.value,
+	    tur: form.tur.value,
+	    tip: form.tip.value,
+	    imdbPuani: parseFloat(form.imdbPuani.value),
+	    kategori: form.kategori.value,
+	    yayinTarihi: form.yayinTarihi.value,
+	    afisUrl: form.afisUrl.value  // ✅ Eklendi
+	  };
+
+
+      fetch("/api/icerikler", {
+        method: "POST",
+		headers: {
+		  "Content-Type": "application/json",
+		  "Authorization": "Bearer " + localStorage.getItem("token")
+		}
+,
+        body: JSON.stringify(data)
+      })
+      .then(response => {
+        if (response.ok) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Başarılı!',
+            text: 'İçerik başarıyla eklendi 🎉',
+            background: '#1e1e1e',
+            color: '#fff',
+            confirmButtonColor: '#ffcc00'
+          });
+          form.reset();
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Hata!',
+            text: 'İçerik eklenemedi.',
+            background: '#1e1e1e',
+            color: '#fff'
+          });
+        }
+      })
+      .catch(() => {
+        Swal.fire({
+          icon: 'error',
+          title: 'Sunucu Hatası!',
+          text: 'Sunucuya ulaşılamadı.',
+          background: '#1e1e1e',
+          color: '#fff'
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>

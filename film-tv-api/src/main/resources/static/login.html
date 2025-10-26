@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Giriş Yap</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-container {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 0.5rem 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #2a5298;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        button:hover {
+            background-color: #1e3c72;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>Film Arşivi - Giriş Yap</h2>
+        <input type="text" id="kullaniciAdi" placeholder="Kullanıcı Adı" required>
+        <input type="password" id="sifre" placeholder="Şifre" required>
+        <button onclick="girisYap()">Giriş Yap</button>
+		<div style="text-align:center; margin-top:1rem;">
+		    <a href="kayit.html" style="color:#fff; text-decoration:underline;">Hesabınız yok mu? Kayıt olun</a>
+		</div>
+
+    </div>
+
+    <script>
+        function girisYap() {
+            const kullaniciAdi = document.getElementById("kullaniciAdi").value;
+            const sifre = document.getElementById("sifre").value;
+
+            if (!kullaniciAdi || !sifre) {
+                Swal.fire("Uyarı", "Lütfen kullanıcı adı ve şifre giriniz.", "warning");
+                return;
+            }
+
+            fetch("/api/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ kullaniciAdi, sifre })
+            })
+            .then(res => {
+                if (res.ok) {
+                    Swal.fire("Başarılı", "Giriş başarılı, yönlendiriliyorsunuz...", "success")
+                        .then(() => {
+                            window.location.href = "liste.html";
+                        });
+                } else {
+                    Swal.fire("Hata", "Kullanıcı adı veya şifre hatalı!", "error");
+                }
+            })
+            .catch(err => {
+                Swal.fire("Hata", "Sunucuya bağlanılamadı!", "error");
+                console.error(err);
+            });
+        }
+    </script>
+</body>
+</html>
